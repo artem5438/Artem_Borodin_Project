@@ -1,5 +1,5 @@
 export interface ICharacter {
-  id: number;
+  id: string;
   name: string;
   status: string;
   image: string;

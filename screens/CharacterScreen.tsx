@@ -1,34 +1,39 @@
-import axios from "axios";
-import { useEffect, useState } from "react";
 import { RouteProp, useRoute } from "@react-navigation/native";
-import { Image, StyleSheet, Text, View } from "react-native";
-import { ICharacter } from "../types/character";
+import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
+import { client } from "../api";
+import { useGetCharacter } from "../hooks/requests/useGetCharacter";
 
-type CharacterRoute = RouteProp<{ Character: { id: number } }, "Character">;
+type CharacterRoute = RouteProp<{ Character: { id: string } }, "Character">;
 
 export const CharacterScreen = () => {
     const route = useRoute<CharacterRoute>();
-    const [character, setCharacter] = useState<ICharacter | null>(null);
+    const { character, loading, error } = useGetCharacter(client, route.params.id);
 
-    const loadCharacter = () => {
-        axios.get<ICharacter>('https://rickandmortyapi.com/api/character/' + route.params.id).then(result => {
-            setCharacter(result.data);
-        });
-    };
+    if (loading) {
+        return (
+            <View style={styles.container}>
+                <ActivityIndicator />
+            </View>
+        );
+    }
 
-    useEffect(() => {
-        loadCharacter();
-    }, []);
+    if (error || !character) {
+        return (
+            <View style={styles.container}>
+                <Text>Ошибка</Text>
+            </View>
+        );
+    }
 
     return (
         <View style={styles.container}>
-            <Image source={{ uri: character?.image }} style={styles.image} />
-            <Text style={styles.name}>{character?.name}</Text>
-            <Text style={styles.text}>Статус: {character?.status}</Text>
-            <Text style={styles.text}>Вид: {character?.species}</Text>
-            <Text style={styles.text}>Пол: {character?.gender}</Text>
-            <Text style={styles.text}>Происхождение: {character?.origin?.name}</Text>
-            <Text style={styles.text}>Местоположение: {character?.location?.name}</Text>
+            <Image source={{ uri: character.image }} style={styles.image} />
+            <Text style={styles.name}>{character.name}</Text>
+            <Text style={styles.text}>Статус: {character.status}</Text>
+            <Text style={styles.text}>Вид: {character.species}</Text>
+            <Text style={styles.text}>Пол: {character.gender}</Text>
+            <Text style={styles.text}>Происхождение: {character.origin?.name}</Text>
+            <Text style={styles.text}>Местоположение: {character.location?.name}</Text>
         </View>
     );
 };
