@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { ApolloClient, NetworkStatus } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { GetCharacters } from '../../graphql/queries.graphql';
@@ -18,11 +19,14 @@ export const useGetCharacters = (apolloClient: ApolloClient) => {
     networkStatus === NetworkStatus.loading ||
     networkStatus === NetworkStatus.fetchMore ||
     networkStatus === NetworkStatus.refetch;
+  const loadingMore = useRef(false);
 
   const handleLoadMore = () => {
-    if (isBusy || !next) {
+    if (loadingMore.current || isBusy || !next) {
       return;
     }
+
+    loadingMore.current = true;
 
     fetchMore({
       variables: { page: next },
@@ -41,7 +45,9 @@ export const useGetCharacters = (apolloClient: ApolloClient) => {
           },
         };
       },
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => {
+      loadingMore.current = false;
+    });
   };
 
   const handleRefresh = () => {

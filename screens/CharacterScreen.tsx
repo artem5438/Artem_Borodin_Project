@@ -27,7 +27,7 @@ export const CharacterScreen = () => {
 
     return (
         <View style={styles.container}>
-            <Image source={{ uri: character.image }} style={styles.image} />
+            <Image source={{ uri: character.image ?? undefined}} style={styles.image} />
             <Text style={styles.name}>{character.name}</Text>
             <Text style={styles.text}>Статус: {character.status}</Text>
             <Text style={styles.text}>Вид: {character.species}</Text>
