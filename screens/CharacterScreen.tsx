@@ -1,13 +1,15 @@
 import { RouteProp, useRoute } from "@react-navigation/native";
-import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Button, Image, StyleSheet, Text, View } from "react-native";
 import { client } from "../api";
 import { useGetCharacter } from "../hooks/requests/useGetCharacter";
+import { useNotifications } from "../hooks/requests/useNotifications";
 
 type CharacterRoute = RouteProp<{ Character: { id: string } }, "Character">;
 
 export const CharacterScreen = () => {
     const route = useRoute<CharacterRoute>();
     const { character, loading, error } = useGetCharacter(client, route.params.id);
+    const { handleNotification } = useNotifications();
 
     if (loading) {
         return (
@@ -34,6 +36,9 @@ export const CharacterScreen = () => {
             <Text style={styles.text}>Пол: {character.gender}</Text>
             <Text style={styles.text}>Происхождение: {character.origin?.name}</Text>
             <Text style={styles.text}>Местоположение: {character.location?.name}</Text>
+            <View style={styles.button}>
+                <Button title="Напомнить о персонаже" onPress={() => handleNotification(route.params.id)} />
+            </View>
         </View>
     );
 };
@@ -58,5 +63,8 @@ const styles = StyleSheet.create({
     text: {
         fontSize: 16,
         marginTop: 4,
+    },
+    button: {
+        marginTop: 16,
     },
 });
